@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathMind — Grade Wars Carnival</title>
+<style>
+:root{--ink:#172044;--muted:#687094;--purple:#6d45e8;--pink:#ff5fa2;--cyan:#46d8e8;--yellow:#ffd45a;--paper:#fff;--bg:#f5f3ff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 0%,#e9e1ff 0,transparent 32%),radial-gradient(circle at 95% 10%,#ffe4f0 0,transparent 30%),var(--bg);min-height:100vh}
+button,input,select{font:inherit}button{border:0;cursor:pointer;font-weight:800;transition:.18s transform,.18s filter}button:hover{transform:translateY(-2px);filter:brightness(1.04)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.topbar{position:sticky;top:0;z-index:5;background:#ffffffd9;backdrop-filter:blur(14px);border-bottom:1px solid #e7e3f7;padding:12px max(18px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:1000;letter-spacing:-.6px}.brandmark{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;color:white;font-size:22px;box-shadow:0 7px 16px #7958df45}.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:1.8px}
+.nav{display:flex;gap:8px}.nav button,.music{background:#f0edff;color:#4c3c9c;padding:10px 14px;border-radius:13px;font-size:13px}
+main{max-width:1060px;margin:0 auto;padding:38px 20px 70px}.screen{display:none;animation:rise .35s ease}.screen.active{display:block}@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.hero{position:relative;overflow:hidden;border-radius:30px;padding:clamp(28px,6vw,62px);color:white;background:linear-gradient(120deg,#30206f,#6944d9 55%,#ec5b9c);box-shadow:0 22px 55px #47318d35}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:#ffffff16}.hero:before{width:260px;height:260px;right:-40px;top:-95px}.hero:after{width:150px;height:150px;right:170px;bottom:-110px}
+.hero-content{position:relative;z-index:1;max-width:660px}.eyebrow{font-size:12px;font-weight:900;letter-spacing:2.5px;text-transform:uppercase;color:#ffe38a}.hero h1{font-size:clamp(42px,8vw,78px);line-height:.96;letter-spacing:-4px;margin:16px 0}.hero h1 span{color:#ffe16c}.hero p{font-size:17px;line-height:1.6;color:#eee9ff;max-width:570px}.hero-art{position:absolute;right:7%;bottom:10%;font-size:clamp(70px,12vw,140px);transform:rotate(-10deg);filter:drop-shadow(0 12px 8px #180b3b55)}
+.primary{background:linear-gradient(100deg,#ffcf58,#ff9f68);color:#39234d;padding:15px 24px;border-radius:16px;box-shadow:0 9px 0 #c97848;font-size:16px}.secondary{background:#eeeaff;color:#4b3b9d;padding:13px 18px;border-radius:14px}.hero .primary{margin-top:12px}
+.pills{display:flex;flex-wrap:wrap;gap:9px;margin-top:25px}.pill{background:#ffffff20;border:1px solid #ffffff35;border-radius:99px;padding:8px 12px;font-size:12px;font-weight:800}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:34px 0 15px}.section-head h2{margin:0;font-size:24px;letter-spacing:-.7px}.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature{background:#fff;border:1px solid #ece8fa;border-radius:20px;padding:20px;box-shadow:0 8px 25px #40306c0a}.feature .emoji{font-size:28px}.feature h3{margin:10px 0 5px;font-size:16px}.feature p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.panel{background:#fff;border:1px solid #e9e5f7;border-radius:26px;padding:clamp(22px,4vw,38px);box-shadow:0 15px 40px #40306c0d;max-width:720px;margin:0 auto}.panel h2{font-size:30px;letter-spacing:-1px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 25px;line-height:1.5}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:900;color:#555c7d}.field input,.field select{border:1.5px solid #e3def3;background:#fbfaff;border-radius:13px;padding:13px 14px;color:var(--ink);min-width:0}
+.grade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.grade{padding:13px;border:2px solid #e9e4f7;border-radius:15px;background:#faf9ff;color:#4c4770}.grade.selected{border-color:var(--purple);background:#eee9ff;color:#4c2cc1;box-shadow:0 0 0 3px #7654e51a}
+.form-actions{display:flex;justify-content:flex-end;margin-top:23px}.tiny{font-size:11px;color:var(--muted);margin-top:12px}
+.quiz-wrap{max-width:800px;margin:0 auto}.quiz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.tag{background:#eeeaff;color:#563fc0;border-radius:99px;padding:8px 12px;font-size:12px;font-weight:900}.progress{height:9px;background:#e7e2f4;border-radius:99px;overflow:hidden;margin-bottom:24px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .3s}
+.question-card{background:white;border:1px solid #e8e3f5;border-radius:27px;padding:clamp(22px,5vw,40px);box-shadow:0 18px 45px #40306c10}.q-kicker{font-size:12px;color:#866fe0;font-weight:1000;letter-spacing:1.7px;text-transform:uppercase}.question{font-size:clamp(23px,4vw,34px);line-height:1.25;letter-spacing:-.8px;margin:12px 0 24px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.answer{background:#f7f5ff;border:2px solid #eae5fa;border-radius:15px;padding:16px;text-align:left;color:#302b54;font-weight:800;display:flex;gap:12px;align-items:center;min-height:65px}.answer .letter{width:30px;height:30px;flex:none;border-radius:10px;background:#e8e1ff;color:#6748d5;display:grid;place-items:center}.answer.correct{border-color:#39bd87;background:#eafff4}.answer.wrong{border-color:#f07891;background:#fff0f3}.answer:disabled{cursor:default;transform:none}
+.feedback{display:none;margin-top:18px;padding:16px;border-radius:16px;line-height:1.5}.feedback.show{display:block}.feedback.good{background:#e9fff4;color:#176947}.feedback.bad{background:#fff0f3;color:#9c3650}.feedback strong{display:block;margin-bottom:4px}.quiz-actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.quiz-actions button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.result-hero{text-align:center;background:linear-gradient(135deg,#34216f,#7953e8 60%,#ef64a4);color:#fff;border-radius:28px;padding:34px 22px;position:relative;overflow:hidden}.result-hero h2{font-size:clamp(30px,6vw,48px);margin:8px 0}.result-hero p{color:#eee7ff;margin:0}.result-emoji{font-size:65px;display:block}.score-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{background:#fff;border:1px solid #ebe6f7;border-radius:18px;padding:17px;text-align:center}.stat b{font-size:27px;display:block}.stat span{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.meme{background:#fff;border:1px solid #ece7f7;border-radius:20px;padding:18px;text-align:center;margin:16px 0}.meme .meme-pic{font-size:55px}.meme strong{display:block;font-size:18px;margin:7px}.meme p{margin:0;color:var(--muted);font-size:13px}
+.result-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+.leaderboard{width:100%;border-collapse:collapse;margin-top:12px}.leaderboard th,.leaderboard td{padding:12px;text-align:left;border-bottom:1px solid #eeeaf7;font-size:13px}.leaderboard th{color:var(--muted);font-size:11px;text-transform:uppercase}
+footer{text-align:center;color:#8a88a3;font-size:11px;padding:20px}
+.confetti{position:fixed;top:-15px;width:9px;height:14px;z-index:20;pointer-events:none;animation:fall 2.7s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(760deg);opacity:.9}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#29204f;color:white;padding:11px 16px;border-radius:99px;font-size:13px;z-index:30;display:none}
+@media(max-width:650px){.topbar{padding:10px 14px}.nav button{padding:9px;font-size:11px}.brand{font-size:13px}.brandmark{width:33px;height:33px}.hero-art{opacity:.35;right:0}.feature-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.answers{grid-template-columns:1fr}.quiz-top{align-items:flex-start}.score-row{gap:7px}.stat{padding:13px 5px}.stat b{font-size:22px}main{padding:22px 14px 50px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">✦</div><div>MATHMIND <small>GRADE WARS • CARNIVAL EDITION</small></div></div>
+  <nav class="nav"><button onclick="goHome()">⌂ Home</button><button onclick="showLeaderboard()">🏆 Scores</button><button class="music" id="musicBtn" onclick="toggleMusic()">♫ Music: Off</button></nav>
+</header>
+<main>
+<section id="home" class="screen active">
+  <div class="hero"><div class="hero-content"><div class="eyebrow">✦ Maths Day Carnival • Grades 3–8</div><h1>READY.<br><span>SET.</span><br>CALCULATE!</h1><p>Forget boring worksheets. Jump into quick-fire maths challenges, pop-culture questions and brainy surprises. Bring your A-game!</p><button class="primary" onclick="showScreen('register')">LET'S PLAY →</button><div class="pills"><span class="pill">⚡ Quick questions</span><span class="pill">🎵 Party vibes</span><span class="pill">🎉 Big finish</span></div></div><div class="hero-art">🧠</div></div>
+  <div class="section-head"><div><h2>Why you'll love it</h2><p>Small sums. Big energy. Zero boring moments.</p></div></div>
+  <div class="feature-grid"><article class="feature"><div class="emoji">🚀</div><h3>Fast & fun</h3><p>Short questions made for quick thinking and happy brain sparks.</p></article><article class="feature"><div class="emoji">🎬</div><h3>Maths in your world</h3><p>Everyday money, snacks, sports, movies, memes and more.</p></article><article class="feature"><div class="emoji">🏅</div><h3>Your maths identity</h3><p>Finish the quiz and unlock one of four fun maths categories.</p></article></div>
+</section>
+
+<section id="register" class="screen">
+ <div class="panel"><div class="q-kicker">PLAYER CHECK-IN</div><h2>Who's playing today?</h2><p class="sub">Add your details, choose your grade and section, then get ready to play.</p>
+ <div class="form-grid">
+  <div class="field full"><label for="studentName">STUDENT NAME</label><input id="studentName" maxlength="35" placeholder="Enter your name"></div>
+  <div class="field full"><label>CHOOSE YOUR GRADE</label><div class="grade-grid" id="gradeGrid">
+   <button class="grade" data-grade="3" onclick="chooseGrade(3)">Grade 3</button><button class="grade" data-grade="4" onclick="chooseGrade(4)">Grade 4</button><button class="grade" data-grade="5" onclick="chooseGrade(5)">Grade 5</button><button class="grade" data-grade="6" onclick="chooseGrade(6)">Grade 6</button><button class="grade" data-grade="7" onclick="chooseGrade(7)">Grade 7</button><button class="grade" data-grade="8" onclick="chooseGrade(8)">Grade 8</button>
+  </div></div>
+  <div class="field full"><label for="section">SELECT SECTION</label><select id="section"><option value="">Choose your section</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>Other</option></select></div>
+ </div><div class="form-actions"><button class="primary" onclick="startQuiz()">START THE QUIZ →</button></div><div class="tiny">💡 No calculator needed. Just your brain and a little courage!</div></div>
+</section>
+
+<section id="quiz" class="screen">
+ <div class="quiz-wrap"><div class="quiz-top"><span class="tag" id="playerTag">PLAYER</span><span class="tag" id="questionCount">QUESTION 1 / 8</span></div><div class="progress"><span id="progressBar"></span></div>
+ <div class="question-card"><div class="q-kicker" id="qTopic">QUICK-FIRE ROUND</div><div class="question" id="questionText"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback"></div><div class="quiz-actions"><button class="secondary" onclick="skipQuestion()" id="skipBtn">Skip question ↷</button><button class="primary" onclick="nextQuestion()" id="nextBtn" disabled>Next →</button></div></div>
+ <p class="tiny" style="text-align:center">✨ Take your time, read carefully and have fun!</p></div>
+</section>
+
+<section id="results" class="screen">
+ <div class="panel" style="max-width:760px"><div class="result-hero"><span class="result-emoji" id="categoryEmoji">🧠</span><div class="eyebrow">YOUR MATHMIND TITLE</div><h2 id="categoryName">Number Detective</h2><p id="categoryLine">You spotted the patterns!</p></div>
+ <div class="score-row"><div class="stat"><b id="scoreValue">0/8</b><span>Score</span></div><div class="stat"><b id="accuracyValue">0%</b><span>Accuracy</span></div><div class="stat"><b id="gradeValue">—</b><span>Grade</span></div></div>
+ <div class="meme"><div class="meme-pic" id="memeEmoji">😎</div><strong id="memeTitle">When the maths finally maths.</strong><p id="memeCaption">Big brain energy unlocked.</p></div>
+ <p class="sub" id="resultMessage" style="text-align:center;margin:0">Great effort! Every question makes your brain stronger.</p>
+ <div class="result-actions"><button class="secondary" onclick="showScreen('results')">↶ Back to my score</button><button class="secondary" onclick="goHome()">⌂ Home</button><button class="primary" onclick="playAgain()">PLAY AGAIN ↻</button></div>
+ </div>
+</section>
+
+<section id="scores" class="screen">
+ <div class="panel"><div class="q-kicker">CARNIVAL SCOREBOARD</div><h2>Hall of Brainpower 🏆</h2><p class="sub">Scores from this browser session.</p><table class="leaderboard"><thead><tr><th>Player</th><th>Grade</th><th>Score</th><th>Title</th></tr></thead><tbody id="scoreRows"><tr><td colspan="4">No scores yet. Be the first to play!</td></tr></tbody></table><div class="form-actions"><button class="secondary" onclick="goHome()">← Back home</button></div></div>
+</section>
+</main>
+<footer>MADE FOR MATHS DAY • THINK BIG, HAVE FUN, KEEP COUNTING ✦</footer>
+<div class="toast" id="toast"></div>
+<script>
+const bank={
+3:[
+["A box has 5 pencils. How many pencils are in 3 boxes?","Multiplication",[10,15,20,8],1,"5 × 3 = 15 pencils."],
+["You have ₹20 and spend ₹7 on a snack. How much is left?","Money",[12,13,14,15],1,"20 − 7 = ₹13."],
+["Which shape has 3 sides?","Shapes",["Square","Circle","Triangle","Rectangle"],2,"A triangle has 3 sides."],
+["There are 4 wheels on each car. How many wheels do 2 cars have?","Everyday maths",[6,8,10,12],1,"4 × 2 = 8 wheels."],
+["What number comes next: 2, 4, 6, 8, ...?","Patterns",[9,10,11,12],1,"The pattern adds 2 each time. 8 + 2 = 10."],
+["A pizza is cut into 4 equal slices. You eat 1. How many are left?","Fractions",[1,2,3,4],2,"4 − 1 = 3 slices are left."],
+["How many days are there in one week?","Quick facts",[5,6,7,8],2,"There are 7 days in a week."],
+["You see 3 cats. Each has 2 ears. How many ears altogether?","Animal maths",[3,5,6,8],2,"3 × 2 = 6 ears."]
+],
+4:[
+["A movie ticket costs ₹45. What do 2 tickets cost?","Money",["₹70","₹80","₹90","₹100"],2,"45 × 2 = ₹90."],
+["What is 125 + 75?","Quick-fire",[175,190,200,225],2,"125 + 75 = 200."],
+["A rectangle is 6 cm long and 3 cm wide. What is its perimeter?","Shapes",[9,12,18,20],2,"Perimeter = 2 × (6 + 3) = 18 cm."],
+["There are 24 cookies shared equally among 6 friends. Each gets…","Sharing",[3,4,5,6],1,"24 ÷ 6 = 4 cookies each."],
+["Which fraction is equal to one half?","Fractions",["1/4","2/4","3/4","4/4"],1,"2/4 simplifies to 1/2."],
+["A cricket team scores 48 runs, then 27 more. Total?","Sports maths",[65,70,75,85],2,"48 + 27 = 75 runs."],
+["How many minutes are in 2 hours?","Time",[60,90,120,150],2,"2 × 60 = 120 minutes."],
+["A pattern goes 5, 10, 15, 20. What comes next?","Patterns",[22,24,25,30],2,"Add 5 each time: 20 + 5 = 25."]
+],
+5:[
+["A game costs ₹250. You pay ₹500. What change do you get?","Money",["₹150","₹200","₹250","₹300"],2,"500 − 250 = ₹250."],
+["What is 12 × 8?","Quick-fire",[86,92,96,108],2,"12 × 8 = 96."],
+["A water bottle holds 750 mL. How much do 2 bottles hold?","Measurement",["1 L","1.25 L","1.5 L","2 L"],2,"750 + 750 = 1500 mL = 1.5 L."],
+["What is 3/4 of 20?","Fractions",[10,12,15,18],2,"20 ÷ 4 = 5, then 5 × 3 = 15."],
+["A bus has 36 students. 9 get off. How many remain?","Everyday maths",[25,26,27,28],2,"36 − 9 = 27 students."],
+["A square has sides of 7 cm. What is its perimeter?","Shapes",[14,21,28,49],2,"4 × 7 = 28 cm."],
+["What is the next number: 3, 6, 12, 24, ...?","Patterns",[30,36,42,48],3,"Each number doubles. 24 × 2 = 48."],
+["A film starts at 4:15 and lasts 1 hour. When does it end?","Time",["5:00","5:15","5:30","6:15"],1,"4:15 + 1 hour = 5:15."]
+],
+6:[
+["A hoodie costs ₹800 and has a 25% discount. How much is the discount?","Percentages",["₹100","₹150","₹200","₹250"],2,"25% of 800 = 800 ÷ 4 = ₹200."],
+["What is 15 × 14?","Quick-fire",[190,200,210,220],2,"15 × 14 = 15 × (10 + 4) = 150 + 60 = 210."],
+["A recipe needs 2 cups of flour for 1 cake. How many cups for 3 cakes?","Real life",[4,5,6,8],2,"2 × 3 = 6 cups."],
+["What is the value of 3² + 4²?","Powers",[12,18,25,49],2,"3² = 9 and 4² = 16; 9 + 16 = 25."],
+["A class has 18 girls and 12 boys. What fraction are boys?","Fractions",["1/2","2/5","3/5","1/3"],1,"12 out of 30 = 12/30 = 2/5."],
+["A phone battery drops from 90% to 35%. How many percentage points did it drop?","Everyday maths",[45,50,55,65],2,"90 − 35 = 55 percentage points."],
+["Find the perimeter of a rectangle 9 cm by 5 cm.","Geometry",[14,28,35,45],1,"2 × (9 + 5) = 28 cm."],
+["A spinner has 4 equal colours. What is the chance of landing on one chosen colour?","Probability",["1/2","1/3","1/4","1/5"],2,"1 out of 4 equal outcomes = 1/4."]
+],
+7:[
+["A ₹1200 pair of shoes is discounted by 10%. What is the sale price?","Percentages",["₹1080","₹1100","₹1120","₹1180"],0,"10% of 1200 = 120; 1200 − 120 = ₹1080."],
+["Solve: 3x = 27. What is x?","Algebra",[6,8,9,12],2,"Divide both sides by 3: x = 27 ÷ 3 = 9."],
+["A reel gets 240 views in 4 minutes at a steady rate. Views per minute?","Real life",[40,50,60,80],2,"240 ÷ 4 = 60 views per minute."],
+["What is −5 + 12?","Integers",[-17,-7,7,17],2,"Starting at −5 and moving 12 steps right gives 7."],
+["Angles in a triangle add up to…","Geometry",["90°","180°","270°","360°"],1,"The interior angles of a triangle total 180°."],
+["Simplify the ratio 12:18.","Ratio",["2:3","3:2","4:5","6:9"],0,"Divide both parts by 6: 12:18 = 2:3."],
+["What is 20% of 350?","Percentages",[50,60,70,80],2,"10% is 35, so 20% is 70."],
+["A number is doubled and then 5 is added to get 19. What is the number?","Algebra",[5,6,7,8],2,"2x + 5 = 19; 2x = 14; x = 7."]
+],
+8:[
+["A jacket marked ₹1600 is sold at 15% off. What is the sale price?","Percentages",["₹1240","₹1320","₹1360","₹1440"],2,"15% of 1600 = 240; 1600 − 240 = ₹1360."],
+["Solve: 2(x + 3) = 18.","Algebra",[3,5,6,9],2,"Divide by 2: x + 3 = 9; subtract 3: x = 6."],
+["A cab charges ₹40 plus ₹12 per kilometre. What is the fare for 5 km?","Real life",["₹80","₹90","₹100","₹110"],2,"40 + (12 × 5) = 40 + 60 = ₹100."],
+["What is the square root of 196?","Numbers",[12,13,14,16],2,"14 × 14 = 196, so √196 = 14."],
+["If 3 notebooks cost ₹90, how much does 1 cost?","Money",["₹20","₹25","₹30","₹35"],2,"₹90 ÷ 3 = ₹30."],
+["The mean of 4, 6, 8 and 10 is…","Data",[6,7,8,9],1,"(4 + 6 + 8 + 10) ÷ 4 = 28 ÷ 4 = 7."],
+["A map scale is 1 cm = 5 km. What distance is 7 cm?","Scale",["25 km","30 km","35 km","40 km"],2,"7 × 5 = 35 km."],
+["A coin is tossed once. What is the probability of heads?","Probability",["0","1/4","1/2","1"],2,"There are 2 equally likely outcomes; heads is 1 of them."]
+]};
+let selectedGrade=null,player={},questions=[],index=0,score=0,answered=false,correctCount=0,skipped=0,scores=[],audioCtx=null,oscillators=[],musicOn=false;
+const $=id=>document.getElementById(id);
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function goHome(){showScreen('home')}
+function chooseGrade(g){selectedGrade=g;document.querySelectorAll('.grade').forEach(b=>b.classList.toggle('selected',+b.dataset.grade===g))}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function startQuiz(){let name=$('studentName').value.trim(),section=$('section').value;if(!name){toast('Please enter your name first!');$('studentName').focus();return}if(!selectedGrade){toast('Choose your grade to continue!');return}if(!section){toast('Please select your section!');return}
+ player={name,grade:selectedGrade,section};questions=shuffle(bank[selectedGrade]).slice(0,8);index=0;score=0;correctCount=0;skipped=0;$('playerTag').textContent=`${name} • GRADE ${selectedGrade}${section}`;showScreen('quiz');renderQuestion()}
+function renderQuestion(){answered=false;let q=questions[index];$('questionCount').textContent=`QUESTION ${index+1} / ${questions.length}`;$('progressBar').style.width=`${index/questions.length*100}%`;$('qTopic').textContent=q[1];$('questionText').textContent=q[0];$('feedback').className='feedback';$('feedback').innerHTML='';$('nextBtn').disabled=true;$('nextBtn').textContent=index===questions.length-1?'See my result →':'Next →';$('skipBtn').disabled=false;$('answers').innerHTML=q[2].map((a,i)=>`<button class="answer" onclick="answerQuestion(${i})"><span class="letter">${'ABCD'[i]}</span><span>${a}</span></button>`).join('')}
+function answerQuestion(choice){if(answered)return;answered=true;let q=questions[index],right=q[3],buttons=[...document.querySelectorAll('.answer')];buttons.forEach((b,i)=>{b.disabled=true;if(i===right)b.classList.add('correct');else if(i===choice)b.classList.add('wrong')});let ok=choice===right;if(ok){score++;correctCount++}let fb=$('feedback');fb.className='feedback show '+(ok?'good':'bad');fb.innerHTML=`<strong>${ok?'🎉 Correct! +1 point':'💡 Not quite — the correct answer is '+String.fromCharCode(65+right)+': '+q[2][right]}</strong>${q[4]}`;$('nextBtn').disabled=false;$('skipBtn').disabled=true}
+function skipQuestion(){if(answered)return;answered=true;skipped++;let q=questions[index],right=q[3];[...document.querySelectorAll('.answer')].forEach((b,i)=>{b.disabled=true;if(i===right)b.classList.add('correct')});let fb=$('feedback');fb.className='feedback show bad';fb.innerHTML=`<strong>⏭️ Skipped! The answer is ${String.fromCharCode(65+right)}: ${q[2][right]}</strong>${q[4]}`;$('nextBtn').disabled=false;$('skipBtn').disabled=true}
+function nextQuestion(){if(!answered)return;if(index<questions.length-1){index++;renderQuestion()}else{showResults()}}
+function showResults(){let pct=Math.round(score/questions.length*100),cat,emoji,line,meme,title,caption;
+ if(pct>=88){cat='Math Genius';emoji='👑';line='Numbers bow down to you. What a legend!';meme='🧠✨';title='Big brain mode: ACTIVATED';caption='You understood the assignment.'}
+ else if(pct>=63){cat='Number Detective';emoji='🕵️';line='You spotted clues and cracked the maths mystery!';meme='🔎😎';title='Case closed, detective.';caption='The numbers could not hide from you.'}
+ else if(pct>=38){cat='Speed Solver';emoji='🚀';line='You jumped into the challenge and kept moving!';meme='🏎️💨';title='Fast brain, full power.';caption='Zooming towards your next maths win.'}
+ else{cat='Rising Star';emoji='🌟';line='Every maths champion starts somewhere. Keep shining!';meme='🐣💪';title='The comeback story begins.';caption='Practice today. Wow everyone tomorrow.'}
+ $('categoryEmoji').textContent=emoji;$('categoryName').textContent=cat;$('categoryLine').textContent=line;$('scoreValue').textContent=`${score}/${questions.length}`;$('accuracyValue').textContent=pct+'%';$('gradeValue').textContent=player.grade;$('memeEmoji').textContent=meme;$('memeTitle').textContent=title;$('memeCaption').textContent=caption;$('resultMessage').textContent=`${player.name}, you got ${correctCount} correct and ${skipped} skipped. Your score is ${score} out of ${questions.length}. Keep practising and keep having fun!`;
+ scores.push({name:player.name,grade:player.grade,score,cat});showScreen('results');confetti()}
+function confetti(){for(let i=0;i<100;i++){let e=document.createElement('i');e.className='confetti';e.style.left=Math.random()*100+'vw';e.style.background=['#ff5fa2','#ffd45a','#46d8e8','#7d5ae8','#5bd69b'][i%5];e.style.animationDelay=Math.random()*.9+'s';e.style.transform=`rotate(${Math.random()*360}deg)`;document.body.appendChild(e);setTimeout(()=>e.remove(),3700)}}
+function playAgain(){selectedGrade=player.grade;$('studentName').value=player.name;$('section').value=player.section;showScreen('register')}
+function showLeaderboard(){let rows=[...scores].sort((a,b)=>b.score-a.score);$('scoreRows').innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}. ${escapeHtml(r.name)}</td><td>${r.grade}</td><td><b>${r.score}/8</b></td><td>${r.cat}</td></tr>`).join(''):'<tr><td colspan="4">No scores yet. Be the first to play!</td></tr>';showScreen('scores')}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){let t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2300)}
+function toggleMusic(){if(musicOn){oscillators.forEach(o=>{try{o.stop()}catch(e){}});oscillators=[];musicOn=false;$('musicBtn').textContent='♫ Music: Off';return}
+ try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let notes=[261.63,329.63,392,523.25,392,329.63];let i=0;musicOn=true;$('musicBtn').textContent='♫ Music: On';function beat(){if(!musicOn)return;let osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='triangle';osc.frequency.value=notes[i%notes.length];gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.055,audioCtx.currentTime+.03);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.22);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.23);oscillators.push(osc);i++;setTimeout(beat,240)}beat()}catch(e){toast('Audio is not available in this browser.')}}
+</script>
+</body></html>
